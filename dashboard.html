@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SmartTravel – Plan Your Trip</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;600&display=swap');
+
+/* ─────────────────────────────
+   ROOT THEME - UPGRADED PREMIUM COLORS
+───────────────────────────── */
+:root{
+  --bg: #4f6882;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --accent: #0284c7; /* Deep Ocean Blue */
+  --accent-hover: #0369a1;
+  --accent-soft: #e0f2fe;
+  --secondary: #f59e0b; /* Sunset Gold */
+  --secondary-hover: #d97706;
+  --border: #e2e8f0;
+  --success: #10b981;
+}
+
+/* GLOBAL */
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  /* Updated cinematic gradient background */
+  background:
+    radial-gradient(circle at 10% 0%, rgba(2, 132, 199, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.08) 0%, transparent 40%),
+    var(--bg);
+  color:var(--ink);
+  line-height:1.6;
+  overflow-x: hidden;
+  font-size: 16px; 
+}
+
+/* ─────────────────────────────
+   PAGE ROUTING VISUALS
+───────────────────────────── */
+.page {
+  display: none;
+  animation: fadeIn 0.4s ease forwards;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────
+   NAVBAR
+───────────────────────────── */
+.navbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 60px;
+  background:rgba(255,255,255,0.9);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(226, 232, 240, 0.8);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 30px rgba(0,0,0,0.03);
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.logo-icon {
+  background: linear-gradient(135deg, var(--accent), #0ea5e9);
+  color: white;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25);
+}
+
+.logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;
+  font-weight:700;
+  letter-spacing:0.5px;
+}
+
+.nav-right{
+  display:flex;
+  gap:26px;
+  align-items:center;
+  font-size:15px;
+  font-weight: 600;
+  color:var(--muted);
+}
+
+.nav-link {
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.nav-link:hover {
+  color: var(--accent);
+}
+
+.logout-btn{
+  color:#ef4444;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: #fef2f2;
+  transition: 0.2s;
+}
+
+.logout-btn:hover {
+  background: #fee2e2;
+}
+
+.back-btn {
+  background: var(--accent-soft);
+  border: none;
+  color: var(--accent);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  display: none;
+  font-size: 15px;
+  transition: 0.2s;
+}
+
+.back-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+.back-btn.visible {
+  display: inline-block;
+}
+
+/* ─────────────────────────────
+   MAIN CONTAINER
+───────────────────────────── */
+.container{
+  max-width:1200px;
+  margin:auto;
+  padding:60px 30px 120px;
+}
+
+/* ─────────────────────────────
+   PLANNER CARD
+───────────────────────────── */
+.planner-card{
+  background:var(--surface);
+  border:1px solid rgba(226, 232, 240, 0.8);
+  border-radius:24px;
+  padding:50px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.04);
+  transition:.3s;
+  max-width: 800px; 
+  margin: 0 auto; 
+}
+
+.planner-card h2{
+  font-family:'Cormorant Garamond',serif;
+  font-size:38px;
+  margin-bottom:8px;
+  color: var(--ink);
+}
+
+.subtitle{
+  font-size:16px; 
+  color:var(--muted);
+  margin-bottom:40px;
+}
+
+/* GRID */
+.planner-form{
+  display:grid;
+  grid-template-columns:1fr; 
+  gap:32px;
+}
+
+/* FORM */
+.form-group{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+label{
+  font-size:13px; 
+  font-weight:700;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* INPUTS */
+input{
+  padding:16px 20px; 
+  border-radius:16px;
+  border:1.5px solid var(--border);
+  font-size:16px; 
+  transition:.25s;
+  background: #f8fafc;
+}
+
+input:focus{
+  outline:none;
+  border-color:var(--accent);
+  background: white;
+  box-shadow:0 0 0 4px var(--accent-soft);
+}
+
+/* DESTINATION ADD */
+.add-destination{
+  display:flex;
+  gap:12px;
+}
+
+.add-destination input {
+  flex-grow: 1; 
+}
+
+.add-btn{
+  background:var(--accent);
+  color:white;
+  border:none;
+  padding:12px 24px;
+  border-radius:14px;
+  font-weight:600;
+  font-size: 15px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.add-btn:hover{
+  background:var(--accent-hover);
+}
+
+/* CHIPS */
+.chip-group{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:8px;
+}
+
+.chip{
+  padding:10px 22px;
+  border-radius:40px;
+  border:1px solid var(--border);
+  background:white;
+  font-size:15px; 
+  font-weight: 500;
+  cursor:pointer;
+  transition:.25s;
+  color: var(--muted);
+}
+
+.chip:hover {
+  border-color: var(--muted);
+}
+
+.destination-chip.active{
+  background:var(--accent);
+  color:white;
+  border-color:var(--accent);
+}
+
+.interest-chip.active{
+  background:var(--secondary);
+  color:white;
+  border-color:var(--secondary);
+}
+
+/* GENERATE BUTTON */
+.btn-wrapper{
+  display:flex;
+  justify-content:center;
+  margin-top:20px;
+}
+
+#generate-btn{
+  padding:20px 60px; 
+  border-radius:20px;
+  border:none;
+  background:linear-gradient(135deg, var(--accent), #0ea5e9);
+  color:white;
+  font-size:18px; 
+  font-weight:700;
+  cursor:pointer;
+  transition:.3s;
+  width: 100%; 
+  box-shadow: 0 10px 30px rgba(2, 132, 199, 0.3);
+}
+
+#generate-btn:hover{
+  transform:translateY(-3px);
+  box-shadow: 0 15px 40px rgba(2, 132, 199, 0.4);
+}
+
+/* ─────────────────────────────
+   GENERATED SECTION 
+───────────────────────────── */
+.generated-itinerary{
+  margin-top:80px;
+}
+
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:38px; 
+  margin-bottom:30px;
+  color: var(--ink);
+  text-align: center;
+}
+
+#itinerary-output{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:24px;
+}
+
+/* DAY CARDS */
+.day-card{
+  background:white;
+  padding:30px;
+  border-radius:20px;
+  border:1px solid var(--border);
+  transition:.3s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.day-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 4px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+  transform-origin: left;
+}
+
+.day-card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 25px 60px rgba(0,0,0,0.06);
+  border-color:var(--accent-soft);
+}
+
+.day-card:hover::before {
+  transform: scaleX(1);
+}
+
+.day-label {
+  font-size: 14px; 
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+.place {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; 
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.meta {
+  font-size: 15px; 
+  color: var(--muted);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-link {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: 15px; 
+  font-weight: 600;
+  color: var(--secondary);
+}
+
+/* ─────────────────────────────
+   EXTRA SCROLLABLE SECTIONS 
+───────────────────────────── */
+.extra-section {
+  margin-top: 140px;
+}
+
+/* Features */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+}
+
+.feature-card {
+  background: white;
+  padding: 40px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.02);
+  text-align: center;
+  transition: 0.3s;
+}
+
+.feature-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent-soft);
+}
+
+.feature-icon {
+  font-size: 44px;
+  margin-bottom: 20px;
+  display: inline-block;
+  padding: 20px;
+  background: var(--bg);
+  border-radius: 50%;
+}
+
+.feature-card h4 {
+  font-size: 24px; 
+  margin-bottom: 14px;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.feature-card p {
+  font-size: 15px; 
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* Testimonials */
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 30px;
+}
+
+.testimonial-card {
+  background: white;
+  padding: 40px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.02);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.stars {
+  color: var(--secondary);
+  font-size: 18px;
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+}
+
+.quote {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--ink);
+  font-style: italic;
+  margin-bottom: 30px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+
+.user-info img {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-info h5 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.user-info span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Inspiration */
+.dest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 30px;
+}
+
+.dest-image-card {
+  height: 400px;
+  border-radius: 24px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+  transition: 0.4s;
+}
+
+.dest-image-card:hover {
+  transform: scale(1.02);
+}
+
+.dest-image-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.9) 0%, transparent 60%);
+}
+
+.dest-info {
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+  color: white;
+  z-index: 2;
+}
+
+.dest-info h4 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px; 
+  margin-bottom: 6px;
+}
+
+.dest-info p {
+  font-size: 15px; 
+  opacity: 0.9;
+  color: #f1f5f9;
+}
+
+/* ─────────────────────────────
+   FOOTER
+───────────────────────────── */
+.site-footer {
+  margin-top: 150px;
+  background: var(--ink);
+  color: white;
+  padding: 80px 40px;
+  border-radius: 40px 40px 0 0;
+  text-align: center;
+}
+
+.footer-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 40px;
+}
+
+.footer-links a {
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 15px;
+  transition: .2s;
+}
+
+.footer-links a:hover {
+  color: white;
+}
+
+/* ─────────────────────────────
+   ITINERARY DETAIL PAGE
+───────────────────────────── */
+/* HERO */
+.day-hero{
+  border-radius:24px;
+  padding:60px 50px;
+  background:linear-gradient(135deg, var(--accent), #0ea5e9);
+  color: white;
+  margin-bottom:40px;
+  box-shadow: 0 20px 50px rgba(2, 132, 199, 0.2);
+}
+
+.day-label-hero {
+  font-size: 16px; 
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+.day-hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px; 
+  margin-bottom: 24px;
+}
+
+.hero-tags {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hero-tag {
+  background: rgba(255,255,255,0.2);
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-size: 15px; 
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+}
+
+/* BUDGET */
+.budget-card{
+  border-radius:20px;
+  padding:30px;
+  margin-bottom:40px;
+  border:1px solid var(--border);
+  background:white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+}
+
+.budget-label {
+  font-size: 20px; 
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.budget-sub {
+  font-size: 15px; 
+  color: var(--muted);
+}
+
+.budget-amount {
+  font-size: 36px; 
+  font-weight: 700;
+  color: var(--success);
+}
+
+/* TIMELINE */
+.timeline-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px; 
+  margin-bottom: 30px;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.tl-item {
+  display: flex;
+  gap: 20px;
+}
+
+.tl-dot {
+  font-size: 26px;
+  background: white;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.04);
+  flex-shrink: 0;
+}
+
+.tl-body{
+  flex-grow: 1;
+  padding:30px;
+  padding-right: 140px; 
+  background: white;
+  border-radius:20px;
+  border:1px solid var(--border);
+  transition:.3s;
+  position: relative;
+}
+
+.tl-body:hover{
+  box-shadow:0 15px 40px rgba(0,0,0,0.04);
+  border-color:var(--accent-soft);
+}
+
+.tl-time {
+  font-size: 14px; 
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.tl-activity {
+  font-size: 20px; 
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
+.tl-detail {
+  font-size: 15px; 
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* TOP RIGHT CORNER ELEMENTS (COST & MAP) */
+.tl-actions {
+  position: absolute;
+  top: 30px;
+  right: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.tl-cost {
+  font-size: 15px; 
+  font-weight: 600;
+  background: var(--bg);
+  padding: 8px 14px;
+  border-radius: 12px;
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+.map-btn {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  background: var(--accent-soft);
+  padding: 8px 14px;
+  border-radius: 12px;
+  transition: 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+/* NAV BUTTONS */
+.day-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 50px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-btn{
+  padding:16px 32px;
+  border-radius:16px;
+  border:1px solid var(--border);
+  background:white;
+  font-size: 16px;
+  font-weight:600;
+  transition:.2s;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.nav-btn.primary{
+  background:var(--accent);
+  color:white;
+  border:none;
+}
+
+.nav-btn:hover:not(:disabled){
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+  border-color: var(--accent-soft);
+}
+
+.nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* MOBILE */
+@media(max-width:900px){
+  .navbar{
+    padding:18px 24px;
+  }
+  
+  .nav-right a:not(.logout-btn) {
+    display: none; /* Simplify mobile nav */
+  }
+
+  .container{
+    padding:40px 20px 100px;
+  }
+  
+  .tl-item {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .tl-body {
+    padding: 24px; 
+  }
+  
+  .tl-actions {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--border);
+  }
+  
+  .budget-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  
+  .day-nav {
+    flex-direction: column;
+    gap: 15px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="#" class="logo-container" onclick="showDashboard()">
+            <div class="logo-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 2L11 13"></path>
+                    <path d="M22 2l-7 20-4-9-9-4 20-7z"></path>
+                </svg>
+            </div>
+            <div class="logo">SmartTravel</div>
+        </a>
+        <div class="nav-right">
+            <button class="back-btn" id="back-btn" onclick="showDashboard()">← Back to Plan</button>
+            <span id="user-greeting">Hi, User</span>
+            <a href="hotels.html" class="nav-link">Hotels</a>
+            <a href="#" class="nav-link">My Trips</a>
+            <a href="#" class="logout-btn" style="text-decoration:none;">Logout</a>
+        </div>
+    </header>
+
+    <div class="page active" id="page-dashboard">
+        <main class="container">
+            <section class="planner-card">
+                <h2>Plan Your Dream Trip 🌍</h2>
+                <p class="subtitle">Select your preferences and generate a smart itinerary</p>
+
+                <div class="planner-form">
+                    <div class="form-group">
+                        <label>Destinations</label>
+                        <div class="add-destination">
+                            <input type="text" id="custom-destination" placeholder="Enter place (e.g. Paris)">
+                            <button class="add-btn" id="add-destination-btn">+ Add</button>
+                        </div>
+                        <div class="chip-group" id="destination-group">
+                            <button class="chip destination-chip" data-value="Manali">Manali</button>
+                            <button class="chip destination-chip" data-value="Jaipur">Jaipur</button>
+                            <button class="chip destination-chip" data-value="Goa">Goa</button>
+                            <button class="chip destination-chip" data-value="Kerala">Kerala</button>
+                            <button class="chip destination-chip" data-value="Ladakh">Ladakh</button>
+                            <button class="chip destination-chip" data-value="Varanasi">Varanasi</button>
+                            <button class="chip destination-chip" data-value="Rishikesh">Rishikesh</button>
+                            <button class="chip destination-chip" data-value="Andaman">Andaman</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Interests</label>
+                        <div class="chip-group">
+                            <button class="chip interest-chip" data-value="Adventure">🧗 Adventure</button>
+                            <button class="chip interest-chip" data-value="Nature">🌿 Nature</button>
+                            <button class="chip interest-chip" data-value="Culture">🏛️ Culture</button>
+                            <button class="chip interest-chip" data-value="Food">🍜 Food</button>
+                            <button class="chip interest-chip" data-value="Relaxation">🧘 Relaxation</button>
+                            <button class="chip interest-chip" data-value="Shopping">🛍️ Shopping</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Trip Duration (Days)</label>
+                        <input type="number" id="days" value="3" min="1" max="30">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Budget (₹)</label>
+                        <input type="number" id="budget" value="30000" step="1000">
+                    </div>
+
+                    <div class="btn-wrapper">
+                        <button id="generate-btn">✨ Generate Itinerary</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="generated-itinerary">
+                <h3 class="section-title">Your Travel Plan 📅</h3>
+                <div id="itinerary-output">
+                    <div style="padding: 60px 40px; text-align: center; border: 2px dashed var(--border); border-radius: 20px; color: var(--muted); grid-column: 1 / -1; font-size: 16px; background: white;">
+                        <div style="font-size: 40px; margin-bottom: 16px;">🗺️</div>
+                        <p>Select your destinations & interests above,<br>then hit <strong>Generate Itinerary</strong> to see the magic.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="extra-section">
+                <h3 class="section-title">Why Travel With Us? 💡</h3>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🤖</div>
+                        <h4>AI-Powered Plans</h4>
+                        <p>We analyze millions of travel data points to bring you the best routes, times, and experiences catered directly to your personal tastes.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💸</div>
+                        <h4>Smart Budgeting</h4>
+                        <p>Never overspend again. Our planner calculates daily allowances for food, transport, and tickets so you stay perfectly on track.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📱</div>
+                        <h4>Offline Access</h4>
+                        <p>Take your itineraries on the go. Export your day-to-day plans into a lightweight PDF or sync it directly to our companion mobile app.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="extra-section">
+                <h3 class="section-title">What Our Travelers Say 💬</h3>
+                <div class="testimonials-grid">
+                    <div class="testimonial-card">
+                        <div>
+                            <div class="stars">★★★★★</div>
+                            <p class="quote">"SmartTravel planned my solo trip to Kerala down to the minute. The hidden cafe recommendations were absolutely brilliant. Saved me hours of research!"</p>
+                        </div>
+                        <div class="user-info">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=150" alt="Priya">
+                            <div>
+                                <h5>Priya Sharma</h5>
+                                <span>Traveled to Kerala</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="testimonial-card">
+                        <div>
+                            <div class="stars">★★★★★</div>
+                            <p class="quote">"I used to stress so much about budgeting for trips. This app not only planned a fantastic 5-day Goa itinerary but kept me completely under my ₹40k budget."</p>
+                        </div>
+                        <div class="user-info">
+                            <img src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&q=80&w=150" alt="Rahul">
+                            <div>
+                                <h5>Rahul Verma</h5>
+                                <span>Traveled to Goa</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial-card">
+                        <div>
+                            <div class="stars">★★★★★</div>
+                            <p class="quote">"The Google Maps integration is a lifesaver. Everything was routed logically so we weren't jumping back and forth across Jaipur. Highly recommend!"</p>
+                        </div>
+                        <div class="user-info">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=150" alt="Ananya">
+                            <div>
+                                <h5>Ananya Patel</h5>
+                                <span>Traveled to Jaipur</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="extra-section">
+                <h3 class="section-title">Get Inspired 📸</h3>
+                <div class="dest-grid">
+                    <div class="dest-image-card" style="background-image: url('https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&q=80&w=800');">
+                        <div class="dest-info">
+                            <h4>Goa Escapes</h4>
+                            <p>Discover hidden beaches and vibrant nightlife.</p>
+                        </div>
+                    </div>
+                    <div class="dest-image-card" style="background-image: url('https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&q=80&w=800');">
+                        <div class="dest-info">
+                            <h4>Jaipur Heritage</h4>
+                            <p>Walk through royal palaces and historical forts.</p>
+                        </div>
+                    </div>
+                    <div class="dest-image-card" style="background-image: url('https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&q=80&w=800');">
+                        <div class="dest-info">
+                            <h4>Kerala Backwaters</h4>
+                            <p>Relax on tranquil houseboat cruises surrounded by nature.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+        
+        <footer class="site-footer">
+            <div class="footer-logo">SmartTravel</div>
+            <div class="footer-links">
+                <a href="#">About Us</a>
+                <a href="#">Destinations</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Contact Support</a>
+            </div>
+            <p style="color: #64748b; font-size: 15px;">© 2026 SmartTravel Inc. All rights reserved. Crafted for explorers.</p>
+        </footer>
+    </div>
+
+    <div class="page" id="page-itinerary">
+        <main class="container" id="itinerary-detail"></main>
+    </div>
+
+    <div class="page" id="page-hotels">
+        <main class="container">
+            <h2 style="margin-bottom:20px; font-size: 38px; font-family: 'Cormorant Garamond', serif;">🏨 Recommended Hotels</h2>
+            <div id="hotel-list"></div>
+        </main>
+    </div>
+
+    <script>
+        // ══════════════════════════════════════
+        //  ACTIVITY DATA
+        // ══════════════════════════════════════
+        const ACTIVITIES = {
+            Manali: {
+                Adventure: [
+                    "Solang Valley snow activities & snowmobile ride",
+                    "River rafting Grade III–IV on River Beas",
+                    "Rohtang Pass jeep safari & snowfield walk",
+                    "Paragliding from Dobhi to Solang Valley",
+                    "Hampta Pass day trek through alpine meadows",
+                    "Zorbing & snow scooter at Solang Valley",
+                    "Camping overnight at Chandrakhani Pass base",
+                    "Mountain biking on Manali–Naggar trail",
+                ],
+                Nature: [
+                    "Jogini Waterfall trek through pine & cedar forest",
+                    "Hadimba Devi Temple forest trail & deodar grove",
+                    "Solang Valley meadow sunrise walk",
+                    "Beas Kund glacier lake trek (14 km round trip)",
+                    "Rahala Falls nature walk near Rohtang",
+                    "Kullu Valley orchard walk & apple farm visit",
+                    "Bird watching at Great Himalayan National Park",
+                    "Sunset from Naggar Castle hilltop",
+                ],
+                Culture: [
+                    "Hidimba Devi Temple & Dhungri Van Vihar",
+                    "Old Manali village lanes, chai & local life",
+                    "Gadhan Thekchhokling Gompa Tibetan Monastery",
+                    "Naggar Castle museum & Nicholas Roerich Art Gallery",
+                    "Kullu Dussehra ground & local deity procession",
+                    "Manu Rishi Temple — birthplace legend of Manali",
+                    "Arjun Gufa cave mythology exploration",
+                    "Local Kulluvi handicraft village tour",
+                ],
+                Food: [
+                    "Breakfast at Café 1947 — Israeli shakshuka & banana pancakes",
+                    "Lunch at Johnsons Café — Himalayan trout & wood-fired pizza",
+                    "Dinner at Chopsticks — Tibetan momos & thukpa",
+                    "Siddu (local bread) with ghee at roadside dhaba",
+                    "Kullu trout fry & himachali dham feast",
+                    "Apple cider & local jam tasting at orchard café",
+                    "Rooftop bonfire dinner with live Himachali folk music",
+                    "Hot chocolate & Maggi at a snow-side stall, Rohtang",
+                ],
+                Relaxation: [
+                    "Morning Ayurvedic massage & steam at hotel spa",
+                    "Sunset meditation at Manu Temple hilltop",
+                    "Beas riverside picnic & bonfire evening",
+                    "Yoga session at Old Manali retreat center",
+                    "Lazy café afternoon with mountain view & book",
+                    "Hammock hour at Vashisht hot sulphur springs",
+                    "Sunrise photography walk through deodar forest",
+                    "Evening bonfire with stargazing in Solang Valley",
+                ],
+                Shopping: [
+                    "Woolen shawls, Kullu caps & Pattoo fabric at Mall Road",
+                    "Tibetan thangkas, singing bowls & prayer flags",
+                    "Local honey, wild berry jam & walnut fudge",
+                    "Handmade silver jewellery at Tibetan market",
+                    "Pashmina stoles & hand-knitted socks",
+                    "Himalayan herbs, teas & organic spices",
+                    "Wooden carved deity figurines & masks",
+                    "Second-hand trekking gear at Old Manali bazaar",
+                ],
+            },
+            Jaipur: {
+                Adventure: [
+                    "Hot air balloon ride over Amber Fort at sunrise",
+                    "Cycle tour through Pink City walled city lanes",
+                    "Ziplining & rappelling at Nahargarh Fort",
+                    "Rock climbing at Aravalli hills, Jaipur outskirts",
+                    "Camel safari to Sambhar Salt Lake at sunset",
+                    "Vintage Royal Enfield ride on Jaipur–Ajmer highway",
+                    "Karting & off-road ATV at adventure park",
+                    "Horse riding at Chokhi Dhani heritage village",
+                ],
+                Nature: [
+                    "Jhalana Leopard Safari morning slot",
+                    "Sisodia Rani Garden & Vidyadhar Garden walk",
+                    "Ranthambore National Park day trip (tiger sightings)",
+                    "Amber Fort stepwell & garden heritage walk",
+                    "Nahargarh Biological Park — panther & bear zone",
+                    "Central Park Jaipur morning walk & lake circuit",
+                    "Sambhar Lake flamingo bird watching (seasonal)",
+                    "Sunrise at Man Sagar Lake & Jal Mahal view",
+                ],
+                Culture: [
+                    "Amber Fort guided tour & Sheesh Mahal mirror palace",
+                    "City Palace museum & Diwan-e-Khas",
+                    "Jantar Mantar UNESCO astronomy instruments",
+                    "Hawa Mahal facade & inner gallery visit",
+                    "Albert Hall Museum — arts, arms & natural history",
+                    "Nahargarh Fort sunset & city panorama",
+                    "Galtaji Monkey Temple & sacred kunds",
+                    "Evening sound & light show at Amber Fort",
+                ],
+                Food: [
+                    "Dal baati churma at Laxmi Misthan Bhandar",
+                    "Pyaaz kachori & rabri jalebi at Rawat Misthan Bhandar",
+                    "Rooftop dinner at 1135 AD inside Amber Fort",
+                    "Laal maas (fiery mutton curry) at Niros Restaurant",
+                    "Ghewar & mawa kachori at Bombay Misthan Bhandar",
+                    "Thali lunch at Chokhi Dhani village resort",
+                    "Street chaat at Mirchi Bazaar — tikki, golgappe",
+                    "Rajasthani cooking class + lunch at heritage haveli",
+                ],
+                Relaxation: [
+                    "Ayurvedic Panchakarma spa session at luxury resort",
+                    "Sunset yoga at Nahargarh Fort terrace",
+                    "Pottery & blue pottery workshop, Sanganer",
+                    "Relaxed heritage haveli walk in old city",
+                    "Morning chai & newspaper at stepwell (baoli)",
+                    "Elephant care & bathing experience at sanctuary",
+                    "Rooftop pool afternoon at boutique hotel",
+                    "Meditation at Govind Dev Ji temple at dusk",
+                ],
+                Shopping: [
+                    "Johari Bazaar — kundan, polki & meenakari jewellery",
+                    "Bapu Bazaar — block print fabric, juttis & bangles",
+                    "Anokhi flagship — contemporary block print clothing",
+                    "Nehru Bazaar — lac bangles & marble inlay souvenirs",
+                    "Tripolia Bazaar — traditional copper & brassware",
+                    "Rajasthali Emporium — government craft store",
+                    "Sanganer hand-block printing village & workshop",
+                    "Gem & mineral market near MI Road",
+                ],
+            },
+            Goa: {
+                Adventure: [
+                    "Parasailing & banana boat ride at Baga Beach",
+                    "Scuba diving at Grande Island marine reserve",
+                    "Jet skiing & windsurfing at Calangute Beach",
+                    "White water kayaking on Mhadei River, Mollem",
+                    "Zipline through forest canopy at Dudhsagar area",
+                    "Deep sea fishing trip at sunrise — Panaji jetty",
+                    "Quad biking on Chapora riverside trail",
+                    "Trekking to Sada hilltop fort ruins",
+                ],
+                Nature: [
+                    "Dudhsagar Waterfall trek & jeep safari from Mollem",
+                    "Mangrove kayaking at Chorao Island",
+                    "Bhagwan Mahavir Wildlife Sanctuary nature trail",
+                    "Salim Ali Bird Sanctuary at Chorao Island",
+                    "Butterfly Conservatory at Ponda",
+                    "Cotigao Wildlife Sanctuary sunrise walk",
+                    "Sunset cruise on Mandovi River with dolphins",
+                    "Spice plantation tour & organic lunch at Ponda",
+                ],
+                Culture: [
+                    "Basilica of Bom Jesus & Sé Cathedral, Old Goa",
+                    "Fontainhas Latin Quarter heritage walk",
+                    "Goa State Museum & Institute Menezes Braganza",
+                    "Reis Magos Fort river-view heritage visit",
+                    "Shanta Durga & Mangeshi temples, Ponda",
+                    "Goa Chitra Museum — traditional tools & rural life",
+                    "Sabado Gordo street carnival & Portuguese quarter",
+                    "Traditional Goan Konkani folk dance performance",
+                ],
+                Food: [
+                    "Prawn balchão & fish curry at Fisherman's Wharf",
+                    "Coconut curry rice thali at a local beach taverna",
+                    "Sundowner feni cocktails & snacks at beach shack",
+                    "Goan prawn xacuti & bebinca dessert at Venite Café",
+                    "Sorpotel & sanna at Old Goa home-cooking experience",
+                    "Freshly grilled lobster at Cavelossim beach restaurant",
+                    "Café culture breakfast — poee bread & local chai",
+                    "Night seafood market at Anjuna — crabs & clams",
+                ],
+                Relaxation: [
+                    "Sunrise yoga & pranayama on Palolem Beach",
+                    "Ayurvedic full-body Shirodhara massage at resort",
+                    "Hammock afternoon at quiet Agonda Beach",
+                    "Silent beach reading at Butterfly Beach (boat access)",
+                    "Cooking class — Goan fish curry from scratch",
+                    "Spa & pool day at a 5-star Benaulim resort",
+                    "Beach bonfire & acoustic music at Arambol",
+                    "Sunset meditation on Chapora Fort cliff",
+                ],
+                Shopping: [
+                    "Saturday Night Market, Arpora — handicrafts & fashion",
+                    "Anjuna Flea Market — boho clothes, crystals & art",
+                    "Mapusa Friday Market — spices, pickles & produce",
+                    "Panjim market — cashew feni, kokum & local sweets",
+                    "Caculo Mall — air-conditioned local brand shopping",
+                    "Tibetan market at Calangute — jewellery & decor",
+                    "Goa handloom — kaju lace, embroidered linens",
+                    "Handicraft shops at Fontainhas — azulejo tiles",
+                ],
+            },
+            Kerala: {
+                Adventure: [
+                    "Munnar Anamudi Peak trek through tea estates",
+                    "Periyar Lake bamboo rafting & jungle patrol walk",
+                    "Wayanad Edakkal Cave rock climbing & rappelling",
+                    "Athirappilly Waterfall canyon trek",
+                    "Bekal Fort sea kayaking at high tide",
+                    "Vythiri tree-top zipline & canopy walk",
+                    "White water rafting on Chaliyar River, Calicut",
+                    "Cycling through Munnar tea & cardamom estates",
+                ],
+                Nature: [
+                    "Alleppey backwater houseboat overnight cruise",
+                    "Periyar Wildlife Sanctuary — elephant & bison spotting",
+                    "Eravikulam NP — Nilgiri tahr & Neelakurinji fields",
+                    "Silent Valley National Park rainforest walk",
+                    "Thattekad Bird Sanctuary — hornbill & kingfisher",
+                    "Vembanad Lake sunset photography from houseboat",
+                    "Wayanad Chembra Peak & heart-shaped lake trek",
+                    "Mangrove boat ride at Pichavaram, Tamil Nadu border",
+                ],
+                Culture: [
+                    "Kathakali classical dance performance, Fort Kochi",
+                    "Mattancherry Dutch Palace & Jewish Quarter murals",
+                    "Jew Town spice walk & Paradesi Synagogue",
+                    "Kalaripayattu martial arts demonstration, Calicut",
+                    "Theyyam ritualistic dance performance, Kannur",
+                    "Kerala temple architecture tour — Vadakkunnathan",
+                    "Krishnanattam dance at Guruvayur temple festival",
+                    "Heritage walk through Fort Kochi Dutch & British quarters",
+                ],
+                Food: [
+                    "Kerala sadya on banana leaf — 12 traditional dishes",
+                    "Appam with coconut milk stew breakfast",
+                    "Karimeen pollichathu (pearl spot fish in banana leaf)",
+                    "Puttu & kadala curry at dawn at a local café",
+                    "Malabar biryani & chemmeen (prawn) masala, Calicut",
+                    "Toddy shop fish curry at a rural toddy shop",
+                    "Payasam & unniyappam at temple prasadam",
+                    "Spice garden lunch — jackfruit thoran & raw mango pickle",
+                ],
+                Relaxation: [
+                    "Kovalam Beach Ayurveda Panchakarma treatment",
+                    "Vembanad Lake sunset houseboat cruise with dinner",
+                    "Varkala cliff-top yoga & meditation at sunrise",
+                    "Bekal Resort & Spa — infinity pool & ocean view",
+                    "Thekkady spice garden aromatherapy walk",
+                    "Silent forest meditation at Wayanad eco-lodge",
+                    "Kathakali face makeup workshop & photo session",
+                    "Bamboo cottage evening with crickets & stars, Munnar",
+                ],
+                Shopping: [
+                    "Jew Street, Kochi — antiques, art & curios",
+                    "Kasaragod handwoven sarees & Kaithari cotton",
+                    "Coconut shell craft, coir & bamboo products market",
+                    "Spice market — cardamom, pepper, clove & cinnamon",
+                    "Kerala mural art prints & Kathakali masks",
+                    "Beeswax candles & organic honey from tribal market",
+                    "Kerala government emporium — handloom & handicrafts",
+                    "Rosewood & teak carved elephants, Thrissur market",
+                ],
+            },
+            Ladakh: {
+                Adventure: [
+                    "Khardung La — world's highest motorable road bike ride",
+                    "Zanskar River white-water rafting Grade IV",
+                    "Markha Valley trekking Day 1 — Chilling to Skiu",
+                    "Stok Kangri high altitude peak attempt (6,150m)",
+                    "Sand dune boarding at Nubra Valley Hunder",
+                    "Frozen Chadar river trek on Zanskar (January)",
+                    "Mountain biking Leh to Khardung La ascent",
+                    "Pangong Lake kayaking at sunrise",
+                ],
+                Nature: [
+                    "Pangong Tso Lake sunrise & dramatic color shift",
+                    "Nubra Valley Bactrian double-hump camel safari",
+                    "Tso Moriri high-altitude wetland bird watching",
+                    "Tso Kar salt lake flamingo colony sighting",
+                    "Lamayuru moonland landscape geology walk",
+                    "Magnetic Hill optical illusion stop & picnic",
+                    "Indus–Zanskar river confluence photography",
+                    "Alchi apricot blossom valley walk (spring)",
+                ],
+                Culture: [
+                    "Thiksey Monastery 6 AM morning prayers & butter tea",
+                    "Leh Palace & Shanti Stupa sunrise panorama",
+                    "Hemis Monastery museum & ancient thangka collection",
+                    "Lamayuru — oldest monastery in Ladakh",
+                    "Diskit Monastery & giant Maitreya Buddha statue",
+                    "Alchi Monastery — 10th century murals & woodwork",
+                    "Ladakhi cultural show — traditional Stok village",
+                    "Phyang Monastery summer festival (Tsedup)",
+                ],
+                Food: [
+                    "Tibetan thukpa — hand-pulled noodle soup at local dhaba",
+                    "Butter tea & tsampa barley porridge breakfast",
+                    "Skyu — Ladakhi pasta stew with root vegetables",
+                    "Momos with fiery chutney at Leh Main Market dhaba",
+                    "Chhurpi (dried yak cheese) & sea buckthorn juice",
+                    "Ladakhi apricot jam & mulberry preserve on local bread",
+                    "Campfire dinner under Milky Way at Nubra camp",
+                    "Tigmo (steamed bread) with mutton stew dinner",
+                ],
+                Relaxation: [
+                    "Shanti Stupa golden hour meditation & panorama",
+                    "Stargazing at Hunder with zero light pollution",
+                    "Indus riverside campfire & Ladakhi folk music",
+                    "Thiksey rooftop morning meditation after prayers",
+                    "Lukung lakeside silence & prayer flag photography",
+                    "Hot spring soak at Panamik, Nubra Valley",
+                    "Sunrise tea at Pangong with mountain reflection",
+                    "Afternoon nap & altitude acclimatisation walk",
+                ],
+                Shopping: [
+                    "Leh Main Bazaar — pashmina, cashmere & woollen socks",
+                    "Tibetan refugee handicraft market — silver jewellery",
+                    "Prayer flags, wheels & singing bowls at monastery shop",
+                    "Dried apricots, walnuts & sea buckthorn products",
+                    "Handmade Ladakhi carpets & rugs",
+                    "Thangka painting — authentic monastery art",
+                    "Local herbal teas & high-altitude medicinal plants",
+                    "Hand-painted yak bone & turquoise jewellery",
+                ],
+            },
+            Varanasi: {
+                Adventure: ["Sunrise boat ride on the Ganges", "Cycling through ancient ghats & bylanes", "Paragliding over the Ganges (seasonal)", "Early morning long walk across all 84 ghats", "Kayaking on the Ganges at sunset", "Night photography walk through Vishwanath Gali"],
+                Nature: ["Sarnath deer park morning walk", "Ramnagar Bird Sanctuary across the Ganges", "Ganges riverfront sunrise photography", "Lush green fields walk beyond Assi Ghat", "Botanical Garden of BHU campus walk", "Sunrise over misty Ganges & fog photography"],
+                Culture: ["Kashi Vishwanath Temple darshan at dawn", "Ganga Aarti at Dashashwamedh Ghat at dusk", "Sarnath Buddhist stupa & museum tour", "Banaras Hindu University campus & Bharat Kala Bhavan", "Kabir Chaura — birthplace of saint Kabir", "Classical music baithak at Sankat Mochan temple"],
+                Food: ["Malaiyo & kachori sabzi breakfast, Kachori Gali", "Baati chokha & litti at a riverside dhaba", "Thandai & bhang lassi at a heritage shop", "Blue Lassi shop — world-famous fruit lassi", "Tamatar chaat & aloo tikki at Godowlia Chowk", "Banarasi paan at Chowk — the perfect end to the day"],
+                Relaxation: ["Sunrise boat ride in silence on the Ganges", "Yoga & pranayama at Assi Ghat at dawn", "Evening aarti meditation at Manikarnika Ghat", "Rooftop view of ghats with chai", "Silk weaving demonstration & relaxation at haveli", "Temple bells & incense meditation trail"],
+                Shopping: ["Banarasi silk sarees at Vishwanath Gali", "Rudraksha & crystal malas at temple markets", "Brassware & Ganga clay diyas", "Hand-block printed fabrics at Chowk", "Wooden toys & miniature Varanasi paintings", "Sandalwood agarbatti & temple prasad"],
+            },
+            Rishikesh: {
+                Adventure: ["White water rafting Grade IV on Ganges (Shivpuri)", "Bungee jumping from 83m cliff at Mohan Chatti", "Flyboard & cliff jumping at Muni Ki Reti", "Mountain biking on Rajaji National Park trails", "Camping & night trek to Neelkanth Mahadev", "Rock climbing at Silt natural wall faces"],
+                Nature: ["Rajaji National Park jeep safari — elephants & leopards", "Neer Garh Waterfall 3 km jungle trek", "Patna Waterfall hidden gem forest walk", "Ganges dolphin spotting boat ride", "Sunrise at Triveni Ghat with mist photography", "Himalayan foothill forest bird watching at dawn"],
+                Culture: ["Beatles Ashram — Maharishi Mahesh Yogi heritage", "Parmarth Niketan Ganga Aarti at sunset", "Swarg Ashram & Shivananda Ashram tour", "Tera Manzil Temple (13-storey) evening visit", "Ram Jhula & Lakshman Jhula bridge heritage walk", "Vedic chanting & fire havan ceremony participation"],
+                Food: ["Sattvic breakfast at ashram — khichdi & chyawanprash", "Café Italiano on the Ganges — wood-fired pizza & espresso", "Chotiwala restaurant — legendary thali since 1958", "Shyam Café — Himalayan herbal tea & millet rotis", "German Bakery — fresh bread, muesli & honey", "Rooftop restaurant — Garlic soup & river view"],
+                Relaxation: ["Sunrise Hatha yoga at a certified ashram", "Vipassana silent meditation — 2-hour session", "Ayurvedic massage & shirodhara at wellness center", "Sound healing bowl session at Anand Prakash", "Sunset at Ram Jhula with chai & mountains", "Floating lamp release on Ganges at dusk"],
+                Shopping: ["Mala, crystals & spiritual books at Laxman Jhula", "Rudraksha & gemstone jewellery", "Organic Himalayan honey & herbal supplements", "Hemp clothing & eco-products at green stores", "Handmade journals & singing bowls", "Essential oils, camphor & sacred herbs"],
+            },
+            Andaman: {
+                Adventure: ["Scuba diving at Elephant Beach, Havelock Island", "Sea walking at North Bay Island", "Deep sea fishing at sunrise", "Snorkelling at Radhanagar Beach coral reef", "Jet skiing & banana boat at Corbyn's Cove", "Kayaking through mangrove creeks, Baratang"],
+                Nature: ["Radhanagar Beach — Asia's best beach sunset walk", "Mangrove creek boat safari, Baratang Island", "Limestone caves exploration, Baratang", "Mahatma Gandhi Marine National Park glassbottom boat", "Mount Harriet trek — top view of Port Blair", "Chidiya Tapu bird watching at sunset — hornbills & sea eagles"],
+                Culture: ["Cellular Jail — National Memorial Light & Sound Show", "Anthropological Museum — Jarawa & Sentinelese exhibits", "Samudrika Naval Museum — marine heritage", "Corbyn's Cove heritage beach & WWII memorial", "Chatham Saw Mill — Asia's oldest (1836)", "Water sports cultural festival at Port Blair"],
+                Food: ["Fresh seafood platter — lobster, crab & prawns at New Lighthouse", "Coconut fish curry & paratha at local café", "Jungle Book Restaurant — beachside dining, Havelock", "Barbecue Night Market, Aberdeen Bazaar", "Red Snapper & barracuda at Full Moon Café", "Fresh coconut water & tropical fruit breakfast"],
+                Relaxation: ["Sunrise at Radhanagar Beach with pink sky", "Hammock afternoon at Elephant Beach", "Snorkelling float & coral garden float", "Spa & massage at resort, Neil Island", "Beach bonfire & acoustic guitar at Havelock camp", "Sunset meditation at Chidiya Tapu cliffs"],
+                Shopping: ["Shell & coral craft at Aberdeen Bazaar", "Handmade Andaman & Nicobar tribal art", "Coconut shell jewellery & carvings", "Local hot sauce, pickle & seafood masala", "Pearl & mother-of-pearl jewellery", "Andaman sea glass art & driftwood decor"],
+            },
+        };
+
+        const DEFAULT_ACTS = [
+            "Morning sightseeing of iconic local landmarks",
+            "Heritage walk through old town & street photography",
+            "Local street food trail at popular market",
+            "Afternoon cultural experience & museum visit",
+            "Sunset at the most scenic viewpoint",
+            "Evening at a local restaurant with regional cuisine",
+            "Shopping at traditional craft & souvenir market",
+            "Spiritual or nature experience unique to the region",
+        ];
+
+        const SLOTS = [{
+            time: "7:00 AM",
+            label: "Morning",
+            emoji: "🌅",
+            detail: "Start fresh — best light, fewer crowds.",
+            cost: 500
+        }, {
+            time: "9:30 AM",
+            label: "Main Activity",
+            emoji: "🎯",
+            detail: "The headline experience for the day.",
+            cost: 2000
+        }, {
+            time: "12:30 PM",
+            label: "Lunch",
+            emoji: "🍽️",
+            detail: "Fuel up with local flavours.",
+            cost: 600
+        }, {
+            time: "3:00 PM",
+            label: "Afternoon",
+            emoji: "🚶",
+            detail: "Explore at a relaxed pace.",
+            cost: 1200
+        }, {
+            time: "6:00 PM",
+            label: "Evening",
+            emoji: "🌆",
+            detail: "Golden hour — walks, views & photos.",
+            cost: 400
+        }, {
+            time: "8:00 PM",
+            label: "Dinner",
+            emoji: "🌙",
+            detail: "End the day with a memorable meal & rest.",
+            cost: 1300
+        }, ];
+
+        // ══════════════════════════════════════
+        //  STATE
+        // ══════════════════════════════════════
+        let currentPlan = [];
+        let currentDay = 1;
+
+        // ══════════════════════════════════════
+        //  PAGE SWITCHING
+        // ══════════════════════════════════════
+        function showDashboard() {
+            document.getElementById('page-dashboard').classList.add('active');
+            document.getElementById('page-itinerary').classList.remove('active');
+            document.getElementById('back-btn').classList.remove('visible');
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        function showItinerary(dayNum) {
+            currentDay = dayNum;
+            renderItinerary(dayNum);
+            document.getElementById('page-dashboard').classList.remove('active');
+            document.getElementById('page-itinerary').classList.add('active');
+            document.getElementById('back-btn').classList.add('visible');
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // ══════════════════════════════════════
+        //  RENDER ITINERARY PAGE
+        // ══════════════════════════════════════
+        function renderItinerary(dayNum) {
+            const data = currentPlan.find(d => d.day === dayNum);
+            if (!data) return;
+
+            const {
+                day,
+                place,
+                interest,
+                schedule,
+                cost
+            } = data;
+            const totalDays = currentPlan.length;
+            const prevDay = day > 1 ? day - 1 : null;
+            const nextDay = day < totalDays ? day + 1 : null;
+
+            // Build timeline
+            let tlHTML = '';
+            SLOTS.forEach((slot, i) => {
+                const activity = schedule[i % schedule.length];
+                
+                // Working Google Maps Search Link
+                const mapQuery = encodeURIComponent(`${activity} ${place}`);
+                const mapLink = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+                
+                tlHTML += `
+            <div class="tl-item">
+                <div class="tl-dot">${slot.emoji}</div>
+                <div class="tl-body">
+                    <div class="tl-time">${slot.time} · ${slot.label}</div>
+                    <div class="tl-activity">${activity}</div>
+                    <div class="tl-detail">${slot.detail}</div>
+                    <div class="tl-actions">
+                        <span class="tl-cost">~₹${slot.cost.toLocaleString()}</span>
+                        <a href="${mapLink}" target="_blank" class="map-btn">📍 Map</a>
+                    </div>
+                </div>
+            </div>`;
+            });
+
+            document.getElementById('itinerary-detail').innerHTML = `
+        <div class="day-hero">
+            <div class="day-label-hero">Day ${day} of ${totalDays}</div>
+            <h1>📍 ${place}</h1>
+            <div class="hero-tags">
+                <span class="hero-tag">🎯 ${interest}</span>
+                <span class="hero-tag">💰 ₹${cost.toLocaleString()} daily budget</span>
+                <span class="hero-tag">📅 Full Day Schedule</span>
+            </div>
+        </div>
+
+        <div class="budget-card">
+            <div>
+                <div class="budget-label">Estimated Daily Budget</div>
+                <div class="budget-sub">Covers activities, food & local transport</div>
+            </div>
+            <div class="budget-amount">₹${cost.toLocaleString()}</div>
+        </div>
+
+        <div class="timeline-title">Today's Schedule</div>
+        <div class="timeline">${tlHTML}</div>
+
+        <div class="day-nav">
+            <button class="nav-btn" onclick="showItinerary(${prevDay})" ${!prevDay ? 'disabled' : ''}>
+                ← ${prevDay ? 'Day ' + prevDay : 'No prev'}
+            </button>
+            <button class="nav-btn" onclick="showDashboard()">All Days</button>
+            <button class="nav-btn primary" onclick="showItinerary(${nextDay})" ${!nextDay ? 'disabled' : ''}>
+                ${nextDay ? 'Day ' + nextDay : 'No next'} →
+            </button>
+        </div>
+    `;
+        }
+
+        // ══════════════════════════════════════
+        //  CHIPS
+        // ══════════════════════════════════════
+        function initChips(selector) {
+            document.querySelectorAll(selector).forEach(chip => {
+                chip.addEventListener('click', () => chip.classList.toggle('active'));
+            });
+        }
+        initChips('.destination-chip');
+        initChips('.interest-chip');
+
+        // ══════════════════════════════════════
+        //  ADD CUSTOM DESTINATION
+        // ══════════════════════════════════════
+        document.getElementById('add-destination-btn').addEventListener('click', () => {
+            const input = document.getElementById('custom-destination');
+            const val = input.value.trim();
+            if (!val) return;
+            const btn = document.createElement('button');
+            btn.className = 'chip destination-chip';
+            btn.textContent = val;
+            btn.dataset.value = val;
+            btn.addEventListener('click', () => btn.classList.toggle('active'));
+            document.getElementById('destination-group').appendChild(btn);
+            input.value = '';
+        });
+
+        document.getElementById('custom-destination').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('add-destination-btn').click();
+        });
+
+        // ══════════════════════════════════════
+        //  GENERATE ITINERARY  (no repeats)
+        // ══════════════════════════════════════
+        document.getElementById('generate-btn').addEventListener('click', () => {
+            const destinations = [...document.querySelectorAll('.destination-chip.active')].map(c => c.dataset.value);
+            const interests = [...document.querySelectorAll('.interest-chip.active')].map(c => c.dataset.value);
+            const days = Math.max(1, parseInt(document.getElementById('days').value) || 3);
+            const budget = parseInt(document.getElementById('budget').value) || 30000;
+
+            if (!destinations.length) {
+                alert('Please select at least one destination!');
+                return;
+            }
+
+            const output = document.getElementById('itinerary-output');
+            output.innerHTML = '';
+
+            const dailyBudget = Math.floor(budget / days);
+            const perPlace = Math.ceil(days / destinations.length);
+
+            currentPlan = [];
+            let day = 1;
+
+            destinations.forEach(place => {
+                const selectedInterests = interests.length ? interests : ['Culture'];
+                const seen = new Set();
+                const allActs = [];
+                selectedInterests.forEach(int => {
+                    const pool = (ACTIVITIES[place] || {})[int] || DEFAULT_ACTS;
+                    pool.forEach(a => {
+                        if (!seen.has(a)) {
+                            seen.add(a);
+                            allActs.push(a);
+                        }
+                    });
+                });
+                DEFAULT_ACTS.forEach(a => {
+                    if (!seen.has(a)) {
+                        seen.add(a);
+                        allActs.push(a);
+                    }
+                });
+
+                let actIndex = 0; 
+
+                for (let i = 0; i < perPlace && day <= days; i++) {
+                    const interest = selectedInterests[i % selectedInterests.length];
+
+                    const schedule = [];
+                    for (let s = 0; s < SLOTS.length; s++) {
+                        schedule.push(allActs[actIndex % allActs.length]);
+                        actIndex++;
+                    }
+
+                    currentPlan.push({
+                        day,
+                        place,
+                        interest,
+                        schedule,
+                        cost: dailyBudget
+                    });
+
+                    const card = document.createElement('div');
+                    card.className = 'day-card';
+                    const d = day;
+                    card.onclick = () => showItinerary(d);
+                    card.innerHTML = `
+                <div class="day-label">Day ${day}</div>
+                <div class="place">📍 ${place}</div>
+                <div class="meta">🎯 ${interest}</div>
+                <div class="meta">💰 ₹${dailyBudget.toLocaleString()}</div>
+                <span class="view-link">View full day →</span>
+            `;
+                    output.appendChild(card);
+                    day++;
+                }
+            });
+
+            document.querySelector('.generated-itinerary').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>
